@@ -1,0 +1,4 @@
+[submodule "themes/particlex"]
+	path = themes/particlex
+	url = git@github.com:marko1616/hexo-theme-particlex.git
+	branch = custom
