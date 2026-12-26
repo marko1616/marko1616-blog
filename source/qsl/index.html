@@ -1,0 +1,76 @@
+---
+layout: false
+title: QSL · 通联查询
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>QSL · 通联查询 | BG7NRI</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;padding:8vh 4vw;background:#eeede6;color:#17354d;font:16px/1.6 system-ui,sans-serif}
+main {max-width:630px;margin:auto;background:#fffdf6;border:2px solid;border-radius:16px;overflow:hidden}
+main:after {content:"";display:block;height:10px;background:repeating-linear-gradient(-60deg,#17354d 0 14px,transparent 14px 21px,#c43a37 21px 35px,transparent 35px 42px)}
+header,form {padding:22px clamp(18px,5vw,36px)}
+header {border-bottom:2px dashed;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:bold 15px monospace}
+a {color:inherit}
+h1 {font-size:30px;margin:0 0 16px}
+label {font:bold 16px monospace;color:#a5351d}
+textarea,button {border-radius:6px;width:100%;padding:12px}
+textarea {display:block;margin:8px 0 16px;font:16px/1.5 monospace;resize:vertical;border:1px solid #7991a4;color:inherit}
+button {background:#17354d;color:white;border:none;font:bold 16px system-ui;cursor:pointer}
+p {font-size:14px;margin:14px 0 0}
+#status {color:#a5351d}
+#status:empty {display:none}
+</style>
+</head>
+<body>
+<main>
+<header><strong>BG7NRI / QSL</strong><a href="/">www.marko1616.com</a></header>
+<form id="lookup">
+  <h1>查询通联记录</h1>
+  <label for="uuid">QSL UUID</label>
+  <textarea id="uuid" required rows="2" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入或粘贴卡片上的 UUID"></textarea>
+  <button>查询</button>
+  <p id="status" role="status"></p>
+  <p>可直接扫描卡片上的二维码。手动查询只需 UUID，不需要呼号或通联时间。</p>
+  <noscript>请启用 JavaScript 或直接扫描卡片二维码。</noscript>
+</form>
+</main>
+<script>
+const form = document.querySelector('#lookup');
+const field = document.querySelector('#uuid');
+const message = document.querySelector('#status');
+field.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const raw = field.value.toLowerCase().replace(/\s/g, '');
+  const id = raw.replace(/^([a-f0-9]{8})([a-f0-9]{4})([a-f0-9]{4})([a-f0-9]{4})([a-f0-9]{12})$/, '$1-$2-$3-$4-$5');
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)) {
+    message.textContent = '请核对 UUID，需包含 32 位十六进制字符。';
+    return;
+  }
+  const path = '/qsl/' + id + '/';
+  message.textContent = '查询中…';
+  try {
+    const response = await fetch(path, {method:'HEAD'});
+    if (response.status === 404) {
+      message.textContent = '未找到记录，请核对 UUID 或稍后再试。';
+      return;
+    }
+    location.assign(path);
+  } catch {
+    message.textContent = '网络连接失败，请稍后重试。';
+  }
+});
+</script>
+</body>
+</html>
