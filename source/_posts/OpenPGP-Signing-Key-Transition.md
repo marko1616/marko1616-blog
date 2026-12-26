@@ -1,6 +1,7 @@
 ---
 title: OpenPGP Signing Key Transition
 date: 2026-12-05 05:25:18
+description: 我的 OpenPGP 签名密钥从 RSA-4096 迁移至 SLH-DSA-SHAKE-256s。旧密钥未撤销，文内附中英文声明、两份公钥及双签名验证步骤。
 tags:
 ---
 # OpenPGP signing key transition | 2026-12-05
